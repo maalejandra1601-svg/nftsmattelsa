@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mattelsa — Galería NFT (Simulada)</title>
+<meta name="description" content="Galería estilo Mattelsa: gorras NFT (simulación local) — Acceso VIP, Prendas digitales, Descuentos."/>
+<style>
+  /* --- Paleta / tipografía / reset --- */
+  :root{
+    --bg:#f6f8f9;
+    --card:#ffffff;
+    --accent:#0f4a57;       /* verde-azulado similar */
+    --accent-2:#2b6b6b;
+    --muted:#6b777b;
+    --line:#e6eef0;
+    --brand:#0b3b3f;
+    --success:#047857;
+    --danger:#b91c1c;
+    --glass: rgba(255,255,255,0.7);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#fbfdfe,var(--bg));color:var(--brand);-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:20px 18px}
+  header .wrap{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:18px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.95}
+  .container{max-width:1100px;margin:18px auto;padding:0 18px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .pill{background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(6,22,26,0.04)}
+  .media{height:220px;border-radius:10px;background:#f2f6f7;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .media img{max-width:100%;max-height:100%;object-fit:cover}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .title{font-weight:600}
+  .muted{color:var(--muted);font-size:13px}
+  .price{font-weight:700;color:var(--accent)}
+  button{cursor:pointer;border:0;padding:8px 10px;border-radius:8px;font-weight:600}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--brand)}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{background:var(--glass);border-radius:8px;padding:6px 8px;font-weight:600;font-size:12px;border:1px solid var(--line)}
+  footer{max-width:1100px;margin:22px auto;padding:12px 18px;color:var(--muted);font-size:13px}
+  .controls{display:flex;gap:8px;align-items:center}
+  .cart{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;font-size:13px}
+  .small{font-size:12px;color:var(--muted)}
+  .grid-2{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  input[type="number"], input[type="text"], select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:14px}
+  .center{display:flex;align-items:center;justify-content:center}
+  .strike{text-decoration:line-through;color:var(--muted)}
+  /* responsive */
+  @media (max-width:900px){ .grid-2{grid-template-columns:1fr} .media{height:180px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <img src="" alt="" id="brandLogo" style="width:44px;height:44px;border-radius:8px;background:#fff;object-fit:cover">
+    <div>
+      <h1>Mattelsa — Galería NFT (simulación local)</h1>
+      <p>Gorras — Colección “Cosas” · Acceso VIP · Prendas digitales · Descuentos exclusivos</p>
+    </div>
+  </div>
+</header>
+
+<main class="container" role="main">
+  <!-- Barra superior: filtros + carrito -->
+  <div class="toolbar" aria-label="Controles">
+    <div class="pill">Colección: <strong style="margin-left:8px">Gorras · Cosas</strong></div>
+    <div class="badges" style="margin-left:6px">
+      <div class="badge">Edición limitada</div>
+      <div class="badge">1/50 disponibles</div>
+    </div>
+
+    <div class="cart" role="region" aria-label="Carrito">
+      <div class="small">Saldo simulado: <strong id="balanceDisp">1000 U</strong></div>
+      <button class="btn-ghost" onclick="topUpDemo()">Recargar +500 U</button>
+      <div style="width:8px"></div>
+      <button class="btn-primary" id="openCartBtn" onclick="toggleCart()">Ver carrito (<span id="cartCount">0</span>)</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Grid de productos -->
+    <section>
+      <div class="grid" id="gallery"></div>
+    </section>
+
+    <!-- Panel derecho: detalles / carrito / mint log -->
+    <aside class="panel" id="sidePanel">
+      <h3 id="panelTitle">Detalles & Acciones</h3>
+      <div id="panelBody" class="small muted">Selecciona una gorra para ver opciones: Mint, Comprar, Descargar prenda digital.</div>
+
+      <hr style="border:none;border-top:1px solid var(--line);margin:10px 0">
+
+      <div id="cartPanel">
+        <h4>Carrito</h4>
+        <div id="cartList" class="small muted">Vacío</div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+          <button class="btn-primary" onclick="checkout()" id="checkoutBtn">Pagar (simulado)</button>
+          <button class="btn-ghost" onclick="clearCart()">Vaciar</button>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--line);margin:10px 0">
+
+      <h4>Registros (últimos eventos)</h4>
+      <div id="log" style="max-height:220px;overflow:auto;font-size:13px" class="mono small muted"></div>
+    </aside>
+  </div>
+
+  <!-- Hidden uploader instructions for replacing images -->
+  <section style="margin-top:16px" class="small muted">
+    <strong>Nota:</strong> para usar tus propias fotos (p. ej. la imagen que subiste), crea la carpeta <code>images/</code> junto al archivo HTML y coloca allí los archivos:
+    <ul>
+      <li><code>g1.jpg</code>, <code>g2.jpg</code>, <code>g3.jpg</code>, <code>g4.jpg</code></li>
+    </ul>
+    Si no las colocas, la demo usa placeholders estilizados.
+  </section>
+
+</main>
+
+<footer>
+  <div class="container small muted">
+    <div><strong>Importante:</strong> esto es una <em>simulación local</em>. No procesa pagos reales ni conecta con cadenas de bloques. Diseñado para demo e-commerce / display. Para integrar en un sitio real se necesitan pasarelas de pago y backend seguro.</div>
+  </div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------
+   Galería NFT estilo Mattelsa (simulación local)
+   - 4 productos (gorras) con opciones:
+     * Mint (genera tokenId + fingerprint SHA-256)
+     * Comprar (simulado, descuenta saldo virtual)
+     * Obtener prenda digital (descarga un PNG simulado)
+     * Generar código de descuento
+   - Estado persistido en localStorage
+   - No hay conexión externa ni blockchain real.
+   --------------------------------------------------------- */
+
+/* ------------------ Utilidades ------------------ */
+// UUID v4 (simple)
+function uuidv4(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r = crypto.getRandomValues(new Uint8Array(1))[0]&15;
+    const v = c==='x'? r : (r&0x3|0x8);
+    return v.toString(16);
+  });
+}
+
+// SHA-256 hex (Web Crypto)
+async function sha256Hex(str){
+  const data = new TextEncoder().encode(str);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+// Format money (simulado U)
+function fmtU(n){ return `${n} U`; }
+
+// LocalStorage key
+const LSK = "mattelsa_sim_gallery_v1";
+
+// Productos base (metadatos)
+const PRODUCTS = [
+  {
+    id: "G01",
+    name: "Gorra Heritage — Blanco / Visera Verde",
+    image: "images/g1.jpg", // si no existe, se mostrará placeholder
+    price: 120,
+    stock: 12,
+    traits: { color: "Blanco/Verde", style: "Heritage", edition: "Limited" }
+  },
+  {
+    id: "G02",
+    name: "Gorra Minimal — Negro",
+    image: "images/g2.jpg",
+    price: 140,
+    stock: 10,
+    traits: { color: "Negro", style: "Minimal", edition: "Classic" }
+  },
+  {
+    id: "G03",
+    name: "Gorra Neutral — Crema",
+    image: "images/g3.jpg",
+    price: 110,
+    stock: 16,
+    traits: { color: "Crema", style: "Neutral", edition: "Core" }
+  },
+  {
+    id: "G04",
+    name: "Gorra Patch — Blanco / Parche Verde",
+    image: "images/g4.jpg",
+    price: 130,
+    stock: 8,
+    traits: { color: "Blanco/Verde", style: "Patch", edition: "Street" }
+  }
+];
+
+// Estado runtime
+let state = {
+  balance: 1000,
+  cart: [], // array de {productId, qty, option}
+  tokens: [], // NFTs minteados: {tokenId, productId, owner, fingerprint, metadata}
+  logs: [] // eventos legibles
+};
+
+// Cargar/guardar
+function save(){
+  localStorage.setItem(LSK, JSON.stringify(state));
+}
+function load(){
+  const raw = localStorage.getItem(LSK);
+  if(raw){
+    try{ state = JSON.parse(raw); } catch(e){ console.warn(e); }
+  }
+}
+
+/* ------------------ UI Inicial / Render ------------------ */
+
+function el(q){ return document.querySelector(q); }
+function els(q){ return Array.from(document.querySelectorAll(q)); }
+
+async function init(){
+  load();
+  renderBalance();
+  renderGallery();
+  renderCart();
+  renderLog();
+  // brand logo placeholder
+  const logo = el("#brandLogo");
+  logo.src = "";
+  logo.style.background = "linear-gradient(135deg,#fff,#e9f5f6)";
+}
+window.addEventListener("load", init);
+
+/* Render galería */
+function renderGallery(){
+  const g = el("#gallery");
+  g.innerHTML = "";
+  PRODUCTS.forEach(p=> g.appendChild(cardFor(p)));
+}
+
+function cardFor(p){
+  const card = document.createElement("article");
+  card.className = "card";
+  // media
+  const media = document.createElement("div");
+  media.className = "media center";
+  const img = document.createElement("img");
+  img.alt = p.name;
+  // comprobar si existe la imagen (asíncrono)
+  fetch(p.image, {method:"HEAD"}).then(res=>{
+    if(res.ok) img.src = p.image;
+    else img.src = placeholderDataURL(p);
+  }).catch(()=> img.src = placeholderDataURL(p));
+  media.appendChild(img);
+
+  // meta
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerHTML = `<div>
+      <div class="title">${p.name}</div>
+      <div class="muted">${p.traits.style} · ${p.traits.color}</div>
+    </div>
+    <div style="text-align:right">
+      <div class="price">${fmtU(p.price)}</div>
+      <div class="small muted">Stock: ${p.stock}</div>
+    </div>`;
+
+  // actions
+  const actions = document.createElement("div");
+  actions.style.display = "flex";
+  actions.style.gap = "8px";
+  actions.style.flexWrap = "wrap";
+
+  const btnMint = document.createElement("button");
+  btnMint.className = "btn-ghost";
+  btnMint.textContent = "Mint (NFT)";
+  btnMint.onclick = ()=> openPanel(p, "mint");
+
+  const btnBuy = document.createElement("button");
+  btnBuy.className = "btn-primary";
+  btnBuy.textContent = "Comprar";
+  btnBuy.onclick = ()=> openPanel(p, "buy");
+
+  const btnMore = document.createElement("button");
+  btnMore.className = "btn-ghost";
+  btnMore.textContent = "Más";
+  btnMore.onclick = ()=> openPanel(p, "more");
+
+  actions.appendChild(btnMint);
+  actions.appendChild(btnBuy);
+  actions.appendChild(btnMore);
+
+  card.appendChild(media);
+  card.appendChild(meta);
+  card.appendChild(actions);
+
+  return card;
+}
+
+/* Placeholder gráfico si no hay imagen */
+function placeholderDataURL(p){
+  // simple SVG as data URL con texto
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'>
+    <rect fill='#f3f7f7' width='100%' height='100%'/>
+    <g transform='translate(60,60)'>
+      <rect x='0' y='0' rx='12' ry='12' width='680' height='420' fill='#fff' stroke='#e6eef0'/>
+      <text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle' fill='#9aaab0' font-size='32' font-family='Arial'>${escapeHtml(p.name)}</text>
+      <text x='50%' y='60%' dominant-baseline='middle' text-anchor='middle' fill='#b6c6c8' font-size='18'>${p.traits.color} · ${p.traits.style}</text>
+    </g>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+/* ------------------ Panel lateral (acciones) ------------------ */
+function openPanel(product, mode){
+  el("#panelTitle").textContent = product.name;
+  const body = el("#panelBody");
+  body.innerHTML = "";
+  const img = document.createElement("img");
+  img.alt = product.name;
+  img.style.width = "100%";
+  img.style.borderRadius = "10px";
+  img.style.marginBottom = "8px";
+  fetch(product.image,{method:"HEAD"}).then(r=>{ if(r.ok) img.src = product.image; else img.src = placeholderDataURL(product); })
+    .catch(()=> img.src = placeholderDataURL(product));
+  body.appendChild(img);
+
+  // Info básica
+  const info = document.createElement("div");
+  info.innerHTML = `<div class="muted">Precio: <strong class="price">${fmtU(product.price)}</strong></div>
+                    <div class="muted">Stock: ${product.stock}</div>
+                    <div class="muted" style="margin-top:6px">Opciones disponibles:</div>`;
+  body.appendChild(info);
+
+  // Opciones: VIP / Digital / Discount
+  const optWrap = document.createElement("div");
+  optWrap.style.display="flex";
+  optWrap.style.flexDirection="column";
+  optWrap.style.gap="8px";
+  optWrap.style.marginTop = "8px";
+
+  // VIP toggle
+  const vipLabel = document.createElement("label");
+  vipLabel.className = "small";
+  vipLabel.innerHTML = `<input type="checkbox" id="opt_vip"> <strong style="margin-left:6px">Acceso VIP (evento exclusivo)</strong>
+    <div class="muted small">Incluye invitación y prioridad en drops.</div>`;
+  optWrap.appendChild(vipLabel);
+
+  // Digital wearable
+  const wearLabel = document.createElement("label");
+  wearLabel.className = "small";
+  wearLabel.innerHTML = `<input type="checkbox" id="opt_wear" checked> <strong style="margin-left:6px">Prenda digital (archivo para avatar)</strong>
+    <div class="muted small">PNG 1024x1024 con transparencia (descargable).</div>`;
+  optWrap.appendChild(wearLabel);
+
+  // Discount toggle
+  const discLabel = document.createElement("label");
+  discLabel.className = "small";
+  discLabel.innerHTML = `<input type="checkbox" id="opt_disc"> <strong style="margin-left:6px">Generar descuento exclusivo</strong>
+    <div class="muted small">Crea un código con 10% de descuento (uso único).</div>`;
+  optWrap.appendChild(discLabel);
+
+  body.appendChild(optWrap);
+
+  // Action buttons depending on mode
+  const actions = document.createElement("div");
+  actions.style.display = "flex";
+  actions.style.gap = "8px";
+  actions.style.marginTop = "12px";
+
+  const bMint = document.createElement("button");
+  bMint.className = "btn-ghost";
+  bMint.textContent = "Mint (Crear NFT local)";
+  bMint.onclick = ()=> mintProduct(product);
+
+  const bAdd = document.createElement("button");
+  bAdd.className = "btn-primary";
+  bAdd.textContent = "Agregar al carrito";
+  bAdd.onclick = ()=> {
+    const opt = {vip: el("#opt_vip").checked, wear: el("#opt_wear").checked, discount: el("#opt_disc").checked};
+    addToCart(product, opt);
+  };
+
+  const bBuyNow = document.createElement("button");
+  bBuyNow.className = "btn-primary";
+  bBuyNow.textContent = "Comprar ahora";
+  bBuyNow.onclick = async ()=> {
+    const opt = {vip: el("#opt_vip").checked, wear: el("#opt_wear").checked, discount: el("#opt_disc").checked};
+    await buyNow(product, opt);
+  };
+
+  actions.appendChild(bMint);
+  actions.appendChild(bAdd);
+  actions.appendChild(bBuyNow);
+
+  body.appendChild(actions);
+
+  // small notes
+  const note = document.createElement("div");
+  note.className = "small muted";
+  note.style.marginTop = "10px";
+  note.innerHTML = "<strong>Nota:</strong> Mint y compra son simulados localmente; los tokens creados quedan en este navegador.";
+  body.appendChild(note);
+}
+
+/* ------------------ Mint (simulado) ------------------ */
+async function mintProduct(product){
+  // create token metadata
+  const tokenId = "NFT-" + uuidv4().split("-")[0].toUpperCase();
+  const metadata = {
+    tokenId,
+    name: product.name,
+    productId: product.id,
+    description: `Prenda digital: ${product.name} — edición ${product.traits.edition}`,
+    traits: product.traits,
+    mintedAt: new Date().toISOString()
+  };
+  // fingerprint (hash de metadata + random salt)
+  const salt = uuidv4();
+  const fingerprint = await sha256Hex(JSON.stringify(metadata) + salt);
+
+  const token = {
+    tokenId,
+    owner: "demo_user_local",
+    productId: product.id,
+    metadata,
+    fingerprint,
+    salt
+  };
+  state.tokens.push(token);
+  state.logs.push({ts:new Date().toISOString(), type:"MINT", detail:`${tokenId} -> ${product.id}`});
+  save();
+  renderLog();
+  alert(`Mint OK\nToken: ${tokenId}\nFingerprint: ${fingerprint.slice(0,12)}...`);
+}
+
+/* ------------------ Carrito / Compra (simulado) ------------------ */
+function addToCart(product, options){
+  // add to cart
+  state.cart.push({productId: product.id, qty:1, options});
+  state.logs.push({ts:new Date().toISOString(), type:"CART_ADD", detail:`${product.id}`});
+  save();
+  renderCart();
+  renderLog();
+  alert("Añadido al carrito");
+}
+
+function renderCart(){
+  const list = el("#cartList");
+  if(state.cart.length===0){ list.innerHTML = "<div class='muted small'>Vacío</div>"; el("#cartCount").textContent = "0"; return; }
+  const rows = state.cart.map((it, idx)=>{
+    const p = PRODUCTS.find(pp=>pp.id===it.productId);
+    const opts = [
+      it.options.vip? "VIP":null,
+      it.options.wear? "Wearable":null,
+      it.options.discount? "Desc":null
+    ].filter(Boolean).join(", ");
+    return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eee">
+      <div style="max-width:65%"><strong>${p.name}</strong><div class="muted small">${opts||'<span class=muted>ninguna</span>'}</div></div>
+      <div style="text-align:right">${fmtU(p.price)}<div class="small"><button class="btn-ghost" onclick="removeCartItem(${idx})">Quitar</button></div></div>
+    </div>`;
+  }).join("");
+  list.innerHTML = rows + `<div style="margin-top:8px" class="muted small">Total estimado: <strong>${fmtU(calculateTotal())}</strong></div>`;
+  el("#cartCount").textContent = state.cart.length;
+}
+
+function removeCartItem(idx){
+  state.cart.splice(idx,1);
+  state.logs.push({ts:new Date().toISOString(), type:"CART_REMOVE", detail:`idx ${idx}`});
+  save(); renderCart(); renderLog();
+}
+
+function clearCart(){
+  state.cart = [];
+  save(); renderCart(); renderLog();
+}
+
+function calculateTotal(){
+  return state.cart.reduce((acc,it)=>{
+    const p = PRODUCTS.find(pp=>pp.id===it.productId);
+    let price = p.price;
+    // VIP adds +20
+    if(it.options.vip) price += 20;
+    // wearable reduces price by 5 (example)
+    if(it.options.wear) price += 0;
+    return acc + price * it.qty;
+  },0);
+}
+
+async function buyNow(product, options){
+  // buy single item directly
+  const price = product.price + (options.vip?20:0);
+  if(state.balance < price){ alert("Saldo insuficiente. Recarga saldo (simulado)."); return; }
+  state.balance -= price;
+  // stock reduce (simulado)
+  product.stock = Math.max(0, product.stock - 1);
+  // if discount option, generate code
+  let discountCode = null;
+  if(options.discount){
+    discountCode = "DISC-" + Math.random().toString(36).slice(2,8).toUpperCase();
+    // store event
+    state.logs.push({ts:new Date().toISOString(), type:"DISCOUNT_ISSUED", detail:`code ${discountCode} for ${product.id}`});
+  }
+  // if wear option, generate downloadable PNG (simulated)
+  if(options.wear){
+    const png = generateWearablePNG(product);
+    downloadDataURL(png, `${product.id}_wearable.png`);
+    state.logs.push({ts:new Date().toISOString(), type:"WEARABLE_ISSUED", detail:`${product.id}`});
+  }
+  // store sale
+  state.logs.push({ts:new Date().toISOString(), type:"SALE", detail:`${product.id} price ${price}`});
+  save();
+  renderBalance(); renderGallery(); renderLog();
+  alert(`Compra simulada OK. ${discountCode? 'Código: '+discountCode : ''}`);
+}
+
+async function checkout(){
+  const total = calculateTotal();
+  if(total===0){ alert("Carrito vacío"); return; }
+  if(state.balance < total){ alert("Saldo insuficiente. Recarga saldo (simulado)."); return; }
+  // process each item
+  for(const it of [...state.cart]){
+    const p = PRODUCTS.find(pp=>pp.id===it.productId);
+    // decrement stock
+    p.stock = Math.max(0,p.stock - it.qty);
+    // if wear, prepare and download
+    if(it.options.wear){
+      const png = generateWearablePNG(p);
+      downloadDataURL(png, `${p.id}_wearable.png`);
+    }
+    // if discount, generate code
+    if(it.options.discount){
+      const code = "DISC-" + Math.random().toString(36).slice(2,8).toUpperCase();
+      state.logs.push({ts:new Date().toISOString(), type:"DISCOUNT_ISSUED", detail:`${code} for ${p.id}`});
+    }
+    // price calc and balance
+    const price = p.price + (it.options.vip?20:0);
+    state.balance -= price * it.qty;
+    state.logs.push({ts:new Date().toISOString(), type:"SALE", detail:`${p.id} x${it.qty} for ${price*it.qty}`});
+  }
+  state.cart = [];
+  save();
+  renderCart(); renderBalance(); renderGallery(); renderLog();
+  alert("Checkout simulado completado. Archivos descargados (si aplicaron).");
+}
+
+/* ------------------ Balance / top-up demo ------------------ */
+function renderBalance(){
+  el("#balanceDisp").textContent = fmtU(state.balance);
+}
+function topUpDemo(){
+  state.balance += 500;
+  state.logs.push({ts:new Date().toISOString(), type:"TOPUP", detail:"+500 U (demo)"});
+  save(); renderBalance(); renderLog();
+}
+
+/* ------------------ Wearable generator (simulado) ------------------ */
+/* Genera un PNG dataURL simple con texto; en producción reemplazar por asset real */
+function generateWearablePNG(product){
+  const w = 1024, h = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  // fondo transparente
+  ctx.fillStyle = "rgba(0,0,0,0)";
+  ctx.fillRect(0,0,w,h);
+  // diseño simple: rect + text
+  ctx.fillStyle = "#f8fafb";
+  ctx.fillRect(0,h-300,w,300);
+  ctx.fillStyle = "#0b3b3f";
+  ctx.font = "bold 64px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(product.name, w/2, h-150);
+  ctx.font = "20px sans-serif";
+  ctx.fillText("Digital wearable (simulado)", w/2, h-110);
+  // tiny badge
+  ctx.fillStyle = "#2b6b6b";
+  ctx.fillRect(40,40,260,80);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 28px sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("MATTELSA", 60, 95);
+  return canvas.toDataURL("image/png");
+}
+
+/* Download dataURL */
+function downloadDataURL(dataURL, filename){
+  const a = document.createElement("a");
+  a.href = dataURL;
+  a.download = filename;
+  a.click();
+}
+
+/* ------------------ Logs ------------------ */
+function renderLog(){
+  const node = el("#log");
+  node.innerHTML = state.logs.slice().reverse().slice(0,80).map(l=>`${new Date(l.ts).toLocaleString()} • ${l.type} • ${escapeHtml(l.detail)}`).join("\n");
+}
+
+/* ------------------ Small helpers ------------------ */
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+
+/* ------------------ Cart UI helpers ------------------ */
+function toggleCart(){
+  const panel = el("#cartPanel");
+  panel.style.display = panel.style.display === "none" ? "block" : "block";
+  // scroll to panel
+  document.getElementById("sidePanel").scrollIntoView({behavior:"smooth"});
+}
+
+/* ------------------ Small debug helpers ------------------ */
+function removeAllState(){
+  if(confirm("Eliminar estado local (tokens, carrito, logs) ?")){ localStorage.removeItem(LSK); state = {balance:1000, cart:[], tokens:[], logs:[]}; save(); location.reload(); }
+}
+
+/* Remove single cart item (exposed via html string) */
+window.removeCartItem = removeCartItem;
+window.clearCart = clearCart;
+window.checkout = checkout;
+window.topUpDemo = topUpDemo;
+window.toggleCart = toggleCart;
+window.buyNow = buyNow;
+window.mintProduct = mintProduct;
+
+</script>
+</body>
+</html>
